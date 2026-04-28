@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V3 Design Planning Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── IBM CARBON DESIGN SYSTEM TOKENS ─────────────────────────────────────── */
+  :root {
+    /* Gray scale */
+    --cds-background: #f4f4f4;
+    --cds-layer-01: #ffffff;
+    --cds-layer-02: #f4f4f4;
+    --cds-layer-accent-01: #e0e0e0;
+    --cds-border-subtle: #e0e0e0;
+    --cds-border-strong: #8d8d8d;
+    --cds-border-inverse: #161616;
+
+    /* Text */
+    --cds-text-primary: #161616;
+    --cds-text-secondary: #525252;
+    --cds-text-placeholder: #a8a8a8;
+    --cds-text-helper: #6f6f6f;
+    --cds-text-on-color: #ffffff;
+    --cds-text-inverse: #ffffff;
+
+    /* Interactive */
+    --cds-interactive: #0f62fe;
+    --cds-interactive-hover: #0043ce;
+    --cds-focus: #0f62fe;
+    --cds-link-primary: #0f62fe;
+
+    /* Support */
+    --cds-support-error: #da1e28;
+    --cds-support-success: #198038;
+    --cds-support-warning: #f1c21b;
+    --cds-support-info: #0043ce;
+
+    /* Carbon spacing scale (mini-unit = 2px) */
+    --cds-spacing-01: 0.125rem;  /* 2px */
+    --cds-spacing-02: 0.25rem;   /* 4px */
+    --cds-spacing-03: 0.5rem;    /* 8px */
+    --cds-spacing-04: 0.75rem;   /* 12px */
+    --cds-spacing-05: 1rem;      /* 16px */
+    --cds-spacing-06: 1.5rem;    /* 24px */
+    --cds-spacing-07: 2rem;      /* 32px */
+    --cds-spacing-08: 2.5rem;    /* 40px */
+    --cds-spacing-09: 3rem;      /* 48px */
+
+    /* Elevation */
+    --cds-shadow-sm: 0 2px 6px rgba(0,0,0,0.12);
+    --cds-shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+    --cds-shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+
+    /* Transitions */
+    --cds-duration-fast-01: 70ms;
+    --cds-duration-fast-02: 110ms;
+    --cds-duration-moderate-01: 150ms;
+    --cds-duration-moderate-02: 240ms;
+    --cds-ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+    --cds-ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+    --transition: var(--cds-duration-moderate-02) var(--cds-ease-standard);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--cds-background);
+    color: var(--cds-text-primary);
+    padding: 0 0 80px;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.43;
+    letter-spacing: 0.16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 0 var(--cds-spacing-05); }
+
+  /* ── STICKY TOP BAR (Carbon Header style) ───────────────────────────────── */
+  .sticky-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: linear-gradient(135deg, #2d1650 0%, #4a1a6b 40%, #6b2fa0 100%);
+    padding: 0 var(--cds-spacing-06);
+    height: 48px;
+    display: flex; align-items: center; gap: var(--cds-spacing-05);
+    transform: translateY(-100%);
+    transition: transform var(--cds-duration-moderate-02) var(--cds-ease-expressive);
+    border-bottom: none;
+  }
+  .sticky-bar.visible { transform: translateY(0); }
+  .sticky-bar-title {
+    font-size: 14px; font-weight: 600; letter-spacing: 0.16px;
+    color: var(--cds-text-inverse); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sticky-bar-pct {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+    color: #d4bbff; white-space: nowrap;
+  }
+  .sticky-bar-track {
+    width: 120px; height: 4px; background: rgba(255,255,255,0.2);
+    border-radius: 0; overflow: hidden; flex-shrink: 0;
+  }
+  .sticky-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a855f7 0%, #e879a8 100%);
+    transition: width 0.5s var(--cds-ease-expressive);
+  }
+
+  /* ── HERO HEADER (Purple gradient) ──────────────────────────────────────── */
+  .page-header {
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1650 25%, #4a1a6b 50%, #6b2fa0 75%, #3d1a6b 100%);
+    padding: var(--cds-spacing-09) var(--cds-spacing-06) var(--cds-spacing-08);
+    margin-bottom: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 70% 30%, rgba(168,85,247,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 80%, rgba(232,121,168,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 90%, rgba(139,92,246,0.12) 0%, transparent 40%);
+    pointer-events: none;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(192,132,252,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .page-header .container { position: relative; z-index: 1; }
+  .page-header-top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: var(--cds-spacing-05); margin-bottom: var(--cds-spacing-06);
+  }
+
+  /* HEADER TEXT */
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 0.32px; color: #d4bbff;
+    text-transform: uppercase; margin-bottom: var(--cds-spacing-03);
+  }
+  h1 {
+    font-size: 28px; font-weight: 300; letter-spacing: 0;
+    margin-bottom: var(--cds-spacing-03); color: #fff; line-height: 1.25;
+  }
+  .subtitle {
+    font-size: 14px; color: #c6c6c6;
+    line-height: 1.5; margin-bottom: var(--cds-spacing-07);
+    letter-spacing: 0.16px;
+  }
+
+  /* ── STATS ROW (Carbon Tiles) ───────────────────────────────────────────── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; margin-bottom: var(--cds-spacing-06);
+  }
+  @media (max-width: 600px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: rgba(255,255,255,0.06);
+    padding: var(--cds-spacing-05);
+    transition: background var(--transition);
+    border: none;
+    backdrop-filter: blur(4px);
+  }
+  .stat-card:first-child { border-radius: 0; }
+  .stat-card:hover { background: rgba(255,255,255,0.10); }
+  .stat-value {
+    font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 400;
+    color: #fff; line-height: 1; margin-bottom: var(--cds-spacing-02);
+    letter-spacing: 0;
+  }
+  .stat-label {
+    font-size: 12px; color: #c6c6c6; font-weight: 400;
+    text-transform: uppercase; letter-spacing: 0.32px;
+  }
+
+  /* ── PROGRESS IN HEADER ─────────────────────────────────────────────────── */
+  .progress-wrap { margin-bottom: 0; }
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.15);
+    height: 8px; overflow: hidden; margin-bottom: var(--cds-spacing-03);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a855f7 0%, #e879a8 50%, #f0abcf 100%);
+    transition: width 0.5s var(--cds-ease-expressive);
+    position: relative;
+  }
+  .progress-bar-fill::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.12) 50%, transparent 100%);
+    animation: shimmer 3s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .progress-stats { display: flex; justify-content: space-between; }
+  .progress-label { font-size: 12px; color: #c6c6c6; font-weight: 400; letter-spacing: 0.32px; }
+  .progress-pct { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #d4bbff; font-weight: 600; }
+
+  /* ── TAB NAVIGATION ──────────────────────────────────────────────────────── */
+  .tab-nav {
+    background: var(--cds-layer-01);
+    border-bottom: 2px solid var(--cds-border-subtle);
+    display: flex;
+    gap: 0;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .tab-btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 0.16px;
+    color: var(--cds-text-secondary);
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: var(--cds-spacing-04) var(--cds-spacing-06);
+    cursor: pointer;
+    transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    min-height: 48px;
+    display: flex; align-items: center; gap: var(--cds-spacing-03);
+  }
+  .tab-btn:hover { color: var(--cds-text-primary); background: #e8e8e8; }
+  .tab-btn.active {
+    color: #6b2fa0;
+    border-bottom-color: #6b2fa0;
+  }
+  .tab-btn .tab-icon { font-size: 16px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── OVERVIEW TAB ──────────────────────────────────────────────────────────── */
+  .overview-section { margin-bottom: var(--cds-spacing-07); }
+  .overview-section-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.32px;
+    color: var(--cds-text-helper);
+    margin-bottom: var(--cds-spacing-05);
+    padding-bottom: var(--cds-spacing-03);
+    border-bottom: 1px solid var(--cds-border-subtle);
+  }
+
+  /* Initiative Cards */
+  .initiative-card {
+    background: var(--cds-layer-01);
+    border-left: 4px solid var(--init-color, #0f62fe);
+    padding: var(--cds-spacing-06);
+    margin-bottom: var(--cds-spacing-05);
+    transition: box-shadow var(--transition);
+  }
+  .initiative-card:hover { box-shadow: var(--cds-shadow-sm); }
+  .initiative-card-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: var(--cds-spacing-05); margin-bottom: var(--cds-spacing-05);
+  }
+  .initiative-card-title {
+    font-size: 16px; font-weight: 600; letter-spacing: 0.16px;
+    color: var(--cds-text-primary); line-height: 1.25;
+  }
+  .initiative-card-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    padding: 2px 10px; letter-spacing: 0.32px;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .initiative-card-desc {
+    font-size: 14px; color: var(--cds-text-secondary);
+    line-height: 1.5; margin-bottom: var(--cds-spacing-05);
+    letter-spacing: 0.16px;
+  }
+
+  /* Phase Progress Stepper */
+  .phase-stepper {
+    display: flex; align-items: flex-start;
+    gap: 0; position: relative;
+    margin-bottom: var(--cds-spacing-05);
+  }
+  .phase-step {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    position: relative; padding: 0 var(--cds-spacing-02);
+  }
+  .phase-step-dot {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+    margin-bottom: var(--cds-spacing-03);
+    position: relative; z-index: 2;
+    flex-shrink: 0;
+  }
+  .phase-step-dot.complete { background: var(--cds-support-success); }
+  .phase-step-dot.in-progress { background: var(--cds-interactive); animation: pulse 2s infinite; }
+  .phase-step-dot.upcoming { background: var(--cds-border-subtle); color: var(--cds-text-helper); }
+  .phase-step-dot.not-started { background: var(--cds-layer-02); border: 2px solid var(--cds-border-subtle); color: var(--cds-text-placeholder); }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(15,98,254,0.3); } 50% { box-shadow: 0 0 0 6px rgba(15,98,254,0); } }
+
+  .phase-step-line {
+    position: absolute; top: 12px; left: calc(50% + 12px); right: calc(-50% + 12px);
+    height: 2px; background: var(--cds-border-subtle); z-index: 1;
+  }
+  .phase-step-line.complete { background: var(--cds-support-success); }
+  .phase-step:last-child .phase-step-line { display: none; }
+
+  .phase-step-name {
+    font-size: 11px; font-weight: 500; color: var(--cds-text-secondary);
+    letter-spacing: 0.16px; line-height: 1.3;
+  }
+  .phase-step-status {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px; font-weight: 400;
+    color: var(--cds-text-helper); letter-spacing: 0.32px;
+    margin-top: 2px;
+  }
+  @media (max-width: 600px) {
+    .phase-stepper { flex-direction: column; gap: var(--cds-spacing-03); align-items: flex-start; }
+    .phase-step { flex-direction: row; text-align: left; gap: var(--cds-spacing-03); }
+    .phase-step-line { display: none; }
+  }
+
+  /* Callout Boxes */
+  .callout-box {
+    padding: var(--cds-spacing-05);
+    margin-bottom: var(--cds-spacing-04);
+    border-left: 4px solid;
+    font-size: 14px; line-height: 1.5;
+    letter-spacing: 0.16px;
+  }
+  .callout-box.blue { background: #edf5ff; border-color: #0f62fe; color: #002d9c; }
+  .callout-box.green { background: #defbe6; border-color: #198038; color: #044317; }
+  .callout-box.purple { background: #f6f2ff; border-color: #8a3ffc; color: #491d8b; }
+  .callout-box-title {
+    font-weight: 600; margin-bottom: var(--cds-spacing-03);
+    font-size: 13px;
+  }
+  .callout-box ol, .callout-box ul {
+    margin: var(--cds-spacing-03) 0 0 var(--cds-spacing-05);
+  }
+  .callout-box li { margin-bottom: var(--cds-spacing-02); }
+
+  /* Milestone Timeline Spine */
+  .milestone-spine {
+    position: relative;
+    padding-left: var(--cds-spacing-07);
+  }
+  .milestone-spine::before {
+    content: '';
+    position: absolute; left: 11px; top: 0; bottom: 0;
+    width: 2px; background: var(--cds-border-subtle);
+  }
+  .spine-item {
+    position: relative;
+    padding-bottom: var(--cds-spacing-06);
+  }
+  .spine-item:last-child { padding-bottom: 0; }
+  .spine-dot {
+    position: absolute; left: calc(-1 * var(--cds-spacing-07) + 4px); top: 2px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--cds-layer-01);
+    border: 2px solid var(--cds-border-strong);
+    z-index: 2;
+  }
+  .spine-dot.done { background: var(--cds-support-success); border-color: var(--cds-support-success); }
+  .spine-dot.active { background: var(--cds-interactive); border-color: var(--cds-interactive); animation: pulse 2s infinite; }
+  .spine-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    color: var(--cds-text-helper); letter-spacing: 0.32px;
+    margin-bottom: 2px;
+  }
+  .spine-label {
+    font-size: 14px; font-weight: 500; color: var(--cds-text-primary);
+    letter-spacing: 0.16px; line-height: 1.4;
+  }
+  .spine-note {
+    font-size: 12px; color: var(--cds-text-helper);
+    letter-spacing: 0.16px; margin-top: 2px;
+  }
+
+  /* Feedback Channels */
+  .feedback-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: var(--cds-spacing-04);
+  }
+  @media (max-width: 600px) { .feedback-grid { grid-template-columns: 1fr; } }
+  .feedback-card {
+    background: var(--cds-layer-01);
+    padding: var(--cds-spacing-05);
+    border: 1px solid var(--cds-border-subtle);
+    text-align: center;
+    transition: all var(--transition);
+  }
+  .feedback-card:hover { border-color: var(--cds-border-strong); box-shadow: var(--cds-shadow-sm); }
+  .feedback-card-icon { font-size: 24px; margin-bottom: var(--cds-spacing-03); }
+  .feedback-card-title {
+    font-size: 14px; font-weight: 600; color: var(--cds-text-primary);
+    margin-bottom: var(--cds-spacing-02); letter-spacing: 0.16px;
+  }
+  .feedback-card-desc {
+    font-size: 12px; color: var(--cds-text-helper);
+    letter-spacing: 0.16px; line-height: 1.5;
+  }
+
+  /* MAIN CONTENT AREA */
+  .main-content { padding: 0 0 0; }
+
+  /* SUMMARY PILLS (Carbon Tag style) */
+  .summary-row { display: flex; gap: var(--cds-spacing-03); flex-wrap: wrap; margin-bottom: var(--cds-spacing-06); }
+  .summary-pill {
+    display: flex; align-items: center; gap: var(--cds-spacing-03);
+    padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 400;
+    background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle);
+    color: var(--cds-text-secondary); cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.32px;
+    height: 32px;
+  }
+  .summary-pill:hover {
+    background: #e8e8e8; border-color: var(--cds-border-strong);
+    color: var(--cds-text-primary);
+  }
+  .pill-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .pill-count {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 1px 6px; border-radius: 100px; background: var(--cds-layer-02);
+  }
+
+  /* ── WORKSTREAM (Carbon Expandable Tile) ────────────────────────────────── */
+  .workstream {
+    background: var(--cds-layer-01);
+    margin-bottom: 1px;
+    border: none;
+    overflow: hidden;
+    transition: box-shadow var(--transition);
+    position: relative;
+  }
+  .workstream::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--ws-accent, #0f62fe);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .workstream:hover {
+    box-shadow: var(--cds-shadow-sm);
+  }
+  .workstream:hover::before { opacity: 1; }
+
+  .ws-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--cds-spacing-05) var(--cds-spacing-06); cursor: pointer; user-select: none;
+    transition: background var(--transition);
+    min-height: 48px;
+  }
+  .ws-header:hover { background: #e8e8e8; }
+  .ws-header-left { display: flex; align-items: center; gap: var(--cds-spacing-05); }
+
+  .ws-icon {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; font-weight: 600;
+  }
+  .ws-title { font-size: 14px; font-weight: 600; letter-spacing: 0.16px; line-height: 1.29; }
+  .ws-meta { display: flex; align-items: center; gap: var(--cds-spacing-03); margin-top: var(--cds-spacing-01); flex-wrap: wrap; }
+  .ws-bw {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 500;
+    padding: 2px 8px; letter-spacing: 0.32px;
+  }
+  .ws-prog-text { font-size: 12px; color: var(--cds-text-helper); font-weight: 400; letter-spacing: 0.32px; }
+
+  .ws-right { display: flex; align-items: center; gap: var(--cds-spacing-04); }
+  .ws-mini-bar { width: 64px; height: 4px; background: var(--cds-border-subtle); overflow: hidden; }
+  .ws-mini-fill { height: 100%; transition: width 0.4s var(--cds-ease-standard); }
+  .ws-chevron {
+    width: 32px; height: 32px;
+    background: transparent;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; transition: transform var(--cds-duration-moderate-01) var(--cds-ease-standard);
+    color: var(--cds-text-secondary);
+  }
+  .ws-chevron.open { transform: rotate(180deg); }
+
+  /* BODY */
+  .ws-body { padding: 0 var(--cds-spacing-06) var(--cds-spacing-06); border-top: 1px solid var(--cds-border-subtle); animation: fadeIn 0.15s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+
+  .ws-note {
+    padding: var(--cds-spacing-04) var(--cds-spacing-05);
+    font-size: 13px; color: var(--cds-text-secondary); line-height: 1.5;
+    margin: var(--cds-spacing-05) 0 var(--cds-spacing-01);
+    border-left: 4px solid currentColor;
+    letter-spacing: 0.16px;
+  }
+
+  /* ── PHASE ──────────────────────────────────────────────────────────────── */
+  .phase-block { margin-top: var(--cds-spacing-05); }
+  .phase-header {
+    display: flex; align-items: center; gap: var(--cds-spacing-03);
+    padding: var(--cds-spacing-03) var(--cds-spacing-04);
+    cursor: pointer; user-select: none; transition: background var(--cds-duration-fast-02) var(--cds-ease-standard);
+    flex-wrap: wrap;
+  }
+  .phase-header:hover { background: var(--cds-layer-02); }
+  .phase-header.editing { cursor: default; }
+  .phase-name {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.32px; flex: 1;
+  }
+  .phase-schedule {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400;
+    padding: 2px 8px;
+    background: var(--cds-layer-02); color: var(--cds-text-helper);
+    transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    border: 1px solid transparent;
+    display: flex; align-items: center; gap: 4px;
+    letter-spacing: 0.32px;
+  }
+  .phase-schedule.clickable { cursor: pointer; }
+  .phase-schedule.clickable:hover { background: var(--cds-layer-accent-01); border-color: var(--cds-border-subtle); }
+  .phase-schedule.editing { display: none; }
+
+  .phase-schedule-edit-icon {
+    opacity: 0; transition: opacity var(--cds-duration-fast-02) var(--cds-ease-standard);
+    font-size: 10px; cursor: pointer;
+    padding: 2px 3px;
+  }
+  .phase-schedule:hover .phase-schedule-edit-icon { opacity: 0.6; }
+  .phase-schedule-edit-icon:hover { opacity: 1 !important; background: var(--cds-layer-accent-01); }
+
+  .phase-timeline-edit {
+    display: none; align-items: center; gap: 4px;
+    width: 100%; flex-basis: 100%;
+  }
+  .phase-timeline-edit.active { display: flex; }
+
+  .phase-timeline-input {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400;
+    padding: 4px 8px; border: 2px solid var(--cds-focus);
+    background: var(--cds-layer-01); color: var(--cds-text-primary);
+    width: 110px;
+    cursor: pointer;
+    letter-spacing: 0.32px;
+  }
+  .phase-timeline-input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--cds-focus); }
+
+  .phase-timeline-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity var(--cds-duration-fast-01) var(--cds-ease-standard);
+  }
+  .phase-timeline-input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  .timeline-day-display {
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 10px;
+    color: var(--cds-text-helper); margin-top: 2px;
+    display: flex; gap: var(--cds-spacing-03); align-items: center;
+  }
+  .timeline-day-item {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 3px 8px; background: var(--cds-layer-02);
+  }
+  .timeline-day-label { font-weight: 600; text-transform: uppercase; letter-spacing: 0.32px; }
+  .timeline-day-value { font-size: 9px; margin-top: 1px; }
+
+  .phase-timeline-btn {
+    padding: 4px 12px; font-size: 12px;
+    font-weight: 400; cursor: pointer; transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    border: 1px solid var(--cds-border-strong); font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--cds-layer-01); color: var(--cds-text-primary);
+    letter-spacing: 0.32px;
+  }
+  .phase-timeline-btn.save { background: var(--cds-interactive); color: #fff; border-color: var(--cds-interactive); }
+  .phase-timeline-btn.save:hover { background: var(--cds-interactive-hover); }
+  .phase-timeline-btn.cancel:hover { background: var(--cds-layer-02); }
+  .phase-count { font-size: 12px; color: var(--cds-text-helper); font-weight: 400; white-space: nowrap; letter-spacing: 0.32px; }
+  .phase-chev { font-size: 10px; color: var(--cds-text-helper); transition: transform var(--cds-duration-fast-02) var(--cds-ease-standard); }
+  .phase-chev.open { transform: rotate(180deg); }
+  .phase-tasks { padding-left: 2px; }
+
+  /* ── MILESTONE (Carbon Structured List) ─────────────────────────────────── */
+  .milestone-block {
+    border: 1px solid var(--cds-border-subtle);
+    overflow: hidden; margin: var(--cds-spacing-03) 0;
+    transition: border-color var(--transition);
+  }
+  .milestone-block:hover { border-color: var(--cds-border-strong); }
+  .milestone-header {
+    display: flex; align-items: center; gap: var(--cds-spacing-04);
+    padding: var(--cds-spacing-04) var(--cds-spacing-05); cursor: pointer; user-select: none;
+    background: var(--cds-layer-02); transition: background var(--transition);
+  }
+  .milestone-header:hover { background: #e8e8e8; }
+  .m-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+    padding: 2px 10px; flex-shrink: 0;
+    color: #fff; letter-spacing: 0.32px;
+  }
+  .m-title { font-size: 14px; font-weight: 600; flex: 1; line-height: 1.29; letter-spacing: 0.16px; }
+  .m-tags { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .m-tag {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400;
+    padding: 2px 8px;
+    background: var(--cds-layer-01); border: 1px solid var(--cds-border-subtle);
+    color: var(--cds-text-helper); white-space: nowrap;
+    letter-spacing: 0.32px;
+  }
+  .m-tag.cp { background: #fcf4d6; border-color: #f1c21b; color: #684e00; }
+  .m-chev { font-size: 10px; color: var(--cds-text-helper); transition: transform var(--cds-duration-fast-02) var(--cds-ease-standard); flex-shrink: 0; }
+  .m-chev.open { transform: rotate(180deg); }
+  .milestone-tasks {
+    padding: var(--cds-spacing-03) var(--cds-spacing-05) var(--cds-spacing-04);
+    border-top: 1px solid var(--cds-border-subtle);
+    background: #fff;
+  }
+
+  /* ── TASK (Carbon Checkbox Row) ─────────────────────────────────────────── */
+  .task-row {
+    display: flex; align-items: flex-start; gap: var(--cds-spacing-04);
+    padding: var(--cds-spacing-03) var(--cds-spacing-03);
+    cursor: pointer; transition: background var(--transition);
+    position: relative;
+    min-height: 40px;
+  }
+  .task-row:hover { background: #e8e8e8; }
+  .task-row.done { opacity: 0.45; }
+  .task-row.dragging { opacity: 0.35; cursor: grabbing; }
+  .task-row.drag-over { background: rgba(15,98,254,0.08); border: 2px dashed rgba(15,98,254,0.5); }
+
+  .drag-handle {
+    width: 16px; height: 16px; display: flex; align-items: center;
+    justify-content: center; cursor: grab; color: var(--cds-text-placeholder);
+    opacity: 0; transition: opacity var(--cds-duration-fast-02) var(--cds-ease-standard); flex-shrink: 0;
+    margin-top: 2px; font-size: 12px;
+  }
+  .task-row:hover .drag-handle { opacity: 1; }
+  .drag-handle:active { cursor: grabbing; }
+
+  .chk {
+    width: 18px; height: 18px;
+    border: 2px solid var(--cds-border-inverse);
+    background: transparent;
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--cds-duration-fast-01) var(--cds-ease-standard);
+  }
+  .task-row:hover .chk { border-color: var(--cds-interactive); }
+  .chk.on {
+    border-color: var(--cds-interactive) !important;
+    background: var(--cds-interactive) !important;
+  }
+  .chk svg { display: none; }
+  .chk.on svg { display: block; }
+
+  .task-label {
+    font-size: 14px; line-height: 1.43; color: var(--cds-text-primary); font-weight: 400;
+    letter-spacing: 0.16px;
+  }
+  .task-row.done .task-label { text-decoration: line-through; color: var(--cds-text-placeholder); }
+
+  .task-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    opacity: 0;
+    transition: opacity var(--cds-duration-fast-02) var(--cds-ease-standard);
+  }
+  .task-row:hover .task-actions { opacity: 1; }
+
+  .comment-btn {
+    width: 24px; height: 24px;
+    background: var(--cds-layer-02);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; cursor: pointer; transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .comment-btn:hover { background: var(--cds-layer-accent-01); border-color: var(--cds-border-subtle); }
+  .comment-btn.has-comment { background: var(--cds-interactive); color: white; opacity: 1; }
+  .comment-btn.has-comment:hover { background: var(--cds-interactive-hover); }
+
+  .comment-count {
+    font-family: 'IBM Plex Mono', monospace; font-size: 9px; font-weight: 600;
+    position: absolute; top: -4px; right: -4px;
+    background: var(--cds-support-error); color: white;
+    min-width: 14px; height: 14px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 3px; border: 1.5px solid var(--cds-layer-01);
+    border-radius: 100px;
+  }
+
+  /* ── COMMENT MODAL (Carbon Modal) ───────────────────────────────────────── */
+  .comment-modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(22,22,22,0.5);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; animation: fadeIn 0.15s;
+  }
+  .comment-modal {
+    background: var(--cds-layer-01);
+    width: 90%; max-width: 640px; max-height: 85vh;
+    box-shadow: var(--cds-shadow-lg);
+    display: flex; flex-direction: column;
+    border: none;
+    border-top: 4px solid var(--cds-interactive);
+  }
+  .comment-modal-header {
+    padding: var(--cds-spacing-06); border-bottom: 1px solid var(--cds-border-subtle);
+    display: flex; align-items: flex-start; gap: var(--cds-spacing-04);
+  }
+  .comment-modal-title { flex: 1; }
+  .comment-modal-task { font-size: 14px; font-weight: 600; line-height: 1.29; color: var(--cds-text-primary); margin-bottom: var(--cds-spacing-02); letter-spacing: 0.16px; }
+  .comment-modal-task.editing { display: none; }
+  .comment-modal-meta { font-size: 12px; color: var(--cds-text-helper); letter-spacing: 0.32px; }
+
+  .task-edit-input {
+    width: 100%; padding: var(--cds-spacing-03) var(--cds-spacing-05); margin-bottom: var(--cds-spacing-03);
+    border: none; border-bottom: 2px solid var(--cds-focus);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 14px;
+    font-weight: 600; background: #e8e8e8; color: var(--cds-text-primary);
+    display: none;
+    letter-spacing: 0.16px;
+  }
+  .task-edit-input.active { display: block; }
+  .task-edit-input:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+
+  .task-actions-row {
+    display: flex; gap: var(--cds-spacing-03); flex-wrap: wrap;
+  }
+  .task-action-btn {
+    padding: var(--cds-spacing-02) var(--cds-spacing-04); font-size: 12px;
+    font-weight: 400; cursor: pointer; transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    border: none; font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--cds-layer-02); color: var(--cds-text-primary);
+    display: flex; align-items: center; gap: var(--cds-spacing-02);
+    letter-spacing: 0.32px;
+    min-height: 32px;
+  }
+  .task-action-btn:hover { background: var(--cds-layer-accent-01); }
+  .task-action-btn.edit:hover { background: #d0e2ff; color: var(--cds-interactive); }
+  .task-action-btn.delete:hover { background: #ffd7d9; color: var(--cds-support-error); }
+  .task-action-btn.save { background: var(--cds-interactive); color: white; }
+  .task-action-btn.save:hover { background: var(--cds-interactive-hover); }
+  .task-action-btn.cancel { background: transparent; border: 1px solid var(--cds-border-subtle); }
+  .comment-close-btn {
+    width: 32px; height: 32px;
+    background: transparent; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: var(--cds-text-secondary);
+    transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+  }
+  .comment-close-btn:hover { background: #e8e8e8; color: var(--cds-text-primary); }
+
+  .comment-modal-body {
+    padding: var(--cds-spacing-05) var(--cds-spacing-06); overflow-y: auto; flex: 1;
+  }
+  .comment-list { display: flex; flex-direction: column; gap: var(--cds-spacing-04); margin-bottom: var(--cds-spacing-05); }
+  .comment-item {
+    background: var(--cds-layer-02);
+    padding: var(--cds-spacing-04) var(--cds-spacing-05); border: 1px solid var(--cds-border-subtle);
+    border-left: 3px solid var(--cds-interactive);
+  }
+  .comment-item-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: var(--cds-spacing-03);
+  }
+  .comment-timestamp {
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--cds-text-helper); font-weight: 400;
+    letter-spacing: 0.32px;
+  }
+  .comment-delete-btn {
+    background: none; border: none; cursor: pointer;
+    font-size: 12px; color: var(--cds-text-helper);
+    padding: 2px 8px;
+    transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    letter-spacing: 0.32px;
+  }
+  .comment-delete-btn:hover { background: #ffd7d9; color: var(--cds-support-error); }
+  .comment-text {
+    font-size: 14px; line-height: 1.43; color: var(--cds-text-primary);
+    white-space: pre-wrap; word-wrap: break-word;
+    letter-spacing: 0.16px;
+  }
+
+  .comment-input-wrap {
+    border-top: 1px solid var(--cds-border-subtle);
+    padding: var(--cds-spacing-05) var(--cds-spacing-06); background: var(--cds-layer-02);
+  }
+  .comment-textarea {
+    width: 100%; min-height: 80px; padding: var(--cds-spacing-04) var(--cds-spacing-05);
+    border: none; border-bottom: 2px solid var(--cds-border-strong);
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 14px;
+    background: var(--cds-layer-01); color: var(--cds-text-primary);
+    resize: vertical; transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    letter-spacing: 0.16px;
+  }
+  .comment-textarea:focus { outline: 2px solid var(--cds-focus); outline-offset: -2px; border-bottom-color: var(--cds-focus); }
+  .comment-actions {
+    display: flex; gap: var(--cds-spacing-03); margin-top: var(--cds-spacing-04); justify-content: flex-end;
+  }
+  .comment-submit-btn, .comment-cancel-btn {
+    padding: var(--cds-spacing-03) var(--cds-spacing-06); font-size: 14px;
+    font-weight: 400; cursor: pointer; transition: all var(--cds-duration-fast-02) var(--cds-ease-standard);
+    border: none; font-family: 'IBM Plex Sans', sans-serif;
+    letter-spacing: 0.16px;
+    min-height: 40px;
+  }
+  .comment-submit-btn {
+    background: var(--cds-interactive); color: white;
+  }
+  .comment-submit-btn:hover { background: var(--cds-interactive-hover); }
+  .comment-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .comment-cancel-btn {
+    background: transparent; color: var(--cds-text-secondary);
+    border: 1px solid var(--cds-border-strong);
+  }
+  .comment-cancel-btn:hover { background: var(--cds-layer-accent-01); }
+
+  .empty-comments {
+    text-align: center; padding: var(--cds-spacing-07) var(--cds-spacing-06);
+    color: var(--cds-text-helper); font-size: 14px;
+    letter-spacing: 0.16px;
+  }
+
+  .section-divider {
+    border: 0; border-top: 1px solid var(--cds-border-subtle);
+    margin: var(--cds-spacing-05) 0;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.32px;
+    color: var(--cds-text-helper); margin-bottom: var(--cds-spacing-04);
+  }
+
+  /* ── FOOTER ─────────────────────────────────────────────────────────────── */
+  .footer {
+    text-align: center; margin-top: var(--cds-spacing-08);
+    font-size: 12px; color: var(--cds-text-helper); line-height: 1.67;
+    padding: var(--cds-spacing-06) var(--cds-spacing-06);
+    border-top: 1px solid var(--cds-border-subtle);
+    letter-spacing: 0.32px;
+  }
+  .reset-btn {
+    display: inline-flex; align-items: center; gap: var(--cds-spacing-02);
+    margin-top: var(--cds-spacing-05); padding: var(--cds-spacing-03) var(--cds-spacing-05);
+    font-size: 14px; font-weight: 400; font-family: 'IBM Plex Sans', sans-serif;
+    background: transparent; border: 1px solid var(--cds-border-strong);
+    color: var(--cds-text-primary); cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.16px;
+    min-height: 40px;
+  }
+  .reset-btn:hover { background: #ffd7d9; border-color: var(--cds-support-error); color: var(--cds-support-error); }
+  .export-btn {
+    display: inline-flex; align-items: center; gap: var(--cds-spacing-02);
+    margin-top: var(--cds-spacing-05); padding: var(--cds-spacing-03) var(--cds-spacing-05);
+    font-size: 14px; font-weight: 400; font-family: 'IBM Plex Sans', sans-serif;
+    background: transparent; border: 1px solid var(--cds-border-strong);
+    color: var(--cds-text-primary); cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.16px;
+    min-height: 40px;
+  }
+  .export-btn:hover { background: #d0e2ff; border-color: var(--cds-interactive); color: var(--cds-interactive); }
+  .import-btn {
+    display: inline-flex; align-items: center; gap: var(--cds-spacing-02);
+    margin-top: var(--cds-spacing-05); padding: var(--cds-spacing-03) var(--cds-spacing-05);
+    font-size: 14px; font-weight: 400; font-family: 'IBM Plex Sans', sans-serif;
+    background: transparent; border: 1px solid var(--cds-border-strong);
+    color: var(--cds-text-primary); cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.16px;
+    min-height: 40px;
+  }
+  .import-btn:hover { background: #defbe6; border-color: var(--cds-support-success); color: var(--cds-support-success); }
+  .footer-btn-row { display: flex; gap: var(--cds-spacing-03); justify-content: center; flex-wrap: wrap; margin-top: var(--cds-spacing-02); }
+  #import-toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #2d1650; color: #fff;
+    padding: var(--cds-spacing-04) var(--cds-spacing-06); font-size: 14px; font-weight: 400;
+    box-shadow: var(--cds-shadow-lg); opacity: 0; pointer-events: none;
+    transition: opacity var(--cds-duration-moderate-01) var(--cds-ease-standard); z-index: 999; white-space: nowrap;
+    letter-spacing: 0.16px;
+  }
+  #import-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Sticky progress bar -->
+<div class="sticky-bar" id="stickyBar">
+  <span class="sticky-bar-title">V3 Initiatives Checklist</span>
+  <div class="sticky-bar-track"><div class="sticky-bar-fill" id="stickyFill" style="width:0%"></div></div>
+  <span class="sticky-bar-pct" id="stickyPct">0%</span>
+</div>
+<div class="page-header">
+  <div class="container">
+    <div class="page-header-top">
+      <div>
+        <div class="eyebrow">V3 / Design Planning</div>
+        <h1>V3 Initiatives Checklist</h1>
+        <p class="subtitle">
+          1 designer &nbsp;/&nbsp; 22 weeks &nbsp;/&nbsp; 5 workstreams &nbsp;/&nbsp; 20% time for sister team alignment<br>
+          Boards split by initiative: Branded Search (Rajat) &amp; Multiple Boards (Greg). Data viz milestones M1-M11 nested inside Viz workstream.
+        </p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">--</div>
+        <div class="stat-label">Total Tasks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statDone">0</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5</div>
+        <div class="stat-label">Workstreams</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">22 wks</div>
+        <div class="stat-label">Timeline</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="pbar" style="width:0%"></div>
+      </div>
+      <div class="progress-stats">
+        <span class="progress-label" id="plabel">0 of 0 tasks</span>
+        <span class="progress-pct" id="ppct">0%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tab Navigation -->
+<div class="tab-nav">
+  <div class="container" style="display:flex;gap:0;padding:0 var(--cds-spacing-05);">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <span class="tab-icon">&#9678;</span> Overview
+    </button>
+    <button class="tab-btn" data-tab="checklist" onclick="switchTab('checklist')">
+      <span class="tab-icon">&#9745;</span> Checklist
+    </button>
+  </div>
+</div>
+
+<!-- OVERVIEW TAB -->
+<div class="tab-panel active" id="tab-overview">
+  <div class="container" style="padding-top:24px">
+
+    <!-- Initiatives Section -->
+    <div class="overview-section">
+      <div class="overview-section-title">Active Initiatives</div>
+
+      <!-- Initiative 1: Branded Search Board -->
+      <div class="initiative-card" style="--init-color:#0f62fe">
+        <div class="initiative-card-header">
+          <div>
+            <div class="initiative-card-title">Branded Search Board</div>
+            <div class="initiative-card-desc">
+              Board design for the Branded Search experience. Led by Rajat's team — focused on delivering a cohesive search-driven board layout with branded content integration.
+            </div>
+          </div>
+          <span class="initiative-card-label" style="background:#edf5ff;color:#0f62fe">Rajat's Team</span>
+        </div>
+        <div class="phase-stepper">
+          <div class="phase-step">
+            <div class="phase-step-dot in-progress">1</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Discovery</div>
+            <div class="phase-step-status">In Progress</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot upcoming">2</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Design</div>
+            <div class="phase-step-status">Up Next</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot not-started">3</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Review</div>
+            <div class="phase-step-status">Not Started</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot not-started">4</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Handoff</div>
+            <div class="phase-step-status">Not Started</div>
+          </div>
+        </div>
+        <div class="callout-box blue">
+          <div class="callout-box-title">Status</div>
+          <ul>
+            <li>Placeholder — tasks and milestones to be defined</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Initiative 2: Multiple Boards -->
+      <div class="initiative-card" style="--init-color:#8a3ffc">
+        <div class="initiative-card-header">
+          <div>
+            <div class="initiative-card-title">Multiple Boards</div>
+            <div class="initiative-card-desc">
+              Design work spanning multiple board types and configurations. Led by Greg's team — covering the broader boards ecosystem and shared design patterns across board variants.
+            </div>
+          </div>
+          <span class="initiative-card-label" style="background:#f6f2ff;color:#8a3ffc">Greg's Team</span>
+        </div>
+        <div class="phase-stepper">
+          <div class="phase-step">
+            <div class="phase-step-dot in-progress">1</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Discovery</div>
+            <div class="phase-step-status">In Progress</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot upcoming">2</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Design</div>
+            <div class="phase-step-status">Up Next</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot not-started">3</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Review</div>
+            <div class="phase-step-status">Not Started</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot not-started">4</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Handoff</div>
+            <div class="phase-step-status">Not Started</div>
+          </div>
+        </div>
+        <div class="callout-box purple">
+          <div class="callout-box-title">Status</div>
+          <ul>
+            <li>Placeholder — tasks and milestones to be defined</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Initiative 3: Data Visualization -->
+      <div class="initiative-card" style="--init-color:#198038">
+        <div class="initiative-card-header">
+          <div>
+            <div class="initiative-card-title">Data Visualization Patterns &amp; Guidelines</div>
+            <div class="initiative-card-desc">
+              Internal tool that standardizes how charts and data visuals are built across product teams. Includes a chart catalog, interactive configuration panel, usage guidelines, and a custom chart builder. Runs in parallel with board work during waiting periods.
+            </div>
+          </div>
+          <span class="initiative-card-label" style="background:#defbe6;color:#198038">40% BW</span>
+        </div>
+        <div class="phase-stepper">
+          <div class="phase-step">
+            <div class="phase-step-dot complete">&#10003;</div>
+            <div class="phase-step-line complete"></div>
+            <div class="phase-step-name">Foundation</div>
+            <div class="phase-step-status">Phase A</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot in-progress">B</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Per-Chart Specs</div>
+            <div class="phase-step-status">In Progress</div>
+          </div>
+          <div class="phase-step">
+            <div class="phase-step-dot upcoming">C</div>
+            <div class="phase-step-line"></div>
+            <div class="phase-step-name">Cross-Cutting</div>
+            <div class="phase-step-status">Up Next</div>
+          </div>
+        </div>
+        <div class="callout-box green">
+          <div class="callout-box-title">PM-Relevant Highlights</div>
+          <ul>
+            <li><strong>No engineering dependency to try it</strong> — Works entirely in the browser. PMs can use the control panel and export chart configs without touching code.</li>
+            <li><strong>Role-based access is already scoped</strong> — PMs will have a read/configure/export role.</li>
+            <li><strong>Approval workflow built in</strong> — Any change to the chart library goes through a review state before going live.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Initiative 4: Connect Team -->
+      <div class="initiative-card" style="--init-color:#8a3ffc">
+        <div class="initiative-card-header">
+          <div>
+            <div class="initiative-card-title">Connect Team Collaboration</div>
+            <div class="initiative-card-desc">
+              Ongoing cross-team collaboration throughout V3 — sharing design progress, aligning on shared components, co-reviewing visualization standards, and maintaining design language consistency.
+            </div>
+          </div>
+          <span class="initiative-card-label" style="background:#f6f2ff;color:#8a3ffc">10% BW</span>
+        </div>
+        <div class="callout-box purple">
+          <div class="callout-box-title">Key Activities</div>
+          <ul>
+            <li>Regular sync cadence with Connect Team</li>
+            <li>Share V3 design progress and patterns work for input</li>
+            <li>Co-review visualization standards and documentation</li>
+            <li>Final alignment session before documentation publish</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Initiative 5: V2 Design Support -->
+      <div class="initiative-card" style="--init-color:#b28600">
+        <div class="initiative-card-header">
+          <div>
+            <div class="initiative-card-title">V2 Boards — Design Support</div>
+            <div class="initiative-card-desc">
+              Ongoing design support for the existing V2 Boards product. Includes triaging incoming requests, addressing design issues and inconsistencies, and documenting known V2 issues to inform V3 decisions.
+            </div>
+          </div>
+          <span class="initiative-card-label" style="background:#fcf4d6;color:#b28600">Ongoing</span>
+        </div>
+        <div class="callout-box" style="background:#fcf4d6;border-color:#b28600;color:#684e00;">
+          <div class="callout-box-title">Scope</div>
+          <ul>
+            <li>Triage incoming V2 design support requests</li>
+            <li>Address design issues and inconsistencies as they arise</li>
+            <li>Maintain design continuity between V2 and V3</li>
+            <li>Document known V2 issues to inform V3 decisions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Milestones Timeline -->
+    <div class="overview-section">
+      <div class="overview-section-title">Key Milestones</div>
+      <div class="milestone-spine">
+        <div class="spine-item">
+          <div class="spine-dot active"></div>
+          <div class="spine-date">Week of Apr 21</div>
+          <div class="spine-label">Discovery kickoff — Branded Search &amp; Multiple Boards</div>
+          <div class="spine-note">Align with Rajat's and Greg's teams on scope</div>
+        </div>
+        <div class="spine-item">
+          <div class="spine-dot"></div>
+          <div class="spine-date">Week of Apr 28</div>
+          <div class="spine-label">Chart Library (v1) ready for review</div>
+          <div class="spine-note">Covers bar, line, pie, heatmap, combo, tables</div>
+        </div>
+        <div class="spine-item">
+          <div class="spine-dot"></div>
+          <div class="spine-date">Week of May 5</div>
+          <div class="spine-label">Board designs ready for review</div>
+          <div class="spine-note">Branded Search &amp; Multiple Boards — links shared via Slack</div>
+        </div>
+        <div class="spine-item">
+          <div class="spine-dot"></div>
+          <div class="spine-date">Week of May 12</div>
+          <div class="spine-label">Control Panel prototype</div>
+          <div class="spine-note">Interactive — PMs can configure and export chart settings</div>
+        </div>
+        <div class="spine-item">
+          <div class="spine-dot"></div>
+          <div class="spine-date">Week of May 19</div>
+          <div class="spine-label">Final designs + handoff package</div>
+          <div class="spine-note">All initiatives — dependent on feedback turnaround</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Timeline -->
+    <div class="overview-section">
+      <div class="overview-section-title">Timeline at a Glance</div>
+      <div style="background:var(--cds-layer-01);padding:var(--cds-spacing-05);font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--cds-text-secondary);line-height:1.8;overflow-x:auto;white-space:nowrap;letter-spacing:0.32px;">
+        <div>Apr 14 ──────────── Apr 28 ──────────── May 12 ──────────── May 19</div>
+        <div>&nbsp; &nbsp;|&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;|&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;|&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;|</div>
+        <div style="color:#0f62fe;">[Boards: Design] &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;[Boards: Prototype &nbsp; &nbsp; &nbsp;[Both: Final</div>
+        <div style="color:#0f62fe;">&nbsp;in progress] &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; for review] &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Handoff]</div>
+        <div style="color:#198038;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;[DataVis: Chart</div>
+        <div style="color:#198038;">&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Library ready]</div>
+      </div>
+    </div>
+
+    <!-- How to Give Feedback -->
+    <div class="overview-section">
+      <div class="overview-section-title">How to Give Feedback</div>
+      <div class="feedback-grid">
+        <div class="feedback-card">
+          <div class="feedback-card-icon">&#128172;</div>
+          <div class="feedback-card-title">Slack</div>
+          <div class="feedback-card-desc">Drop questions or reactions in the design channel. Tag the designer directly for anything time-sensitive.</div>
+        </div>
+        <div class="feedback-card">
+          <div class="feedback-card-icon">&#127912;</div>
+          <div class="feedback-card-title">Figma</div>
+          <div class="feedback-card-desc">Comment directly on frames during review phases. Links will be shared when ready.</div>
+        </div>
+        <div class="feedback-card">
+          <div class="feedback-card-icon">&#128247;</div>
+          <div class="feedback-card-title">Live Review</div>
+          <div class="feedback-card-desc">Schedule a walkthrough session. Best for complex feedback or alignment discussions.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer" style="margin-top:var(--cds-spacing-06)">
+      <em>For design-specific details (component specs, token exports, accessibility annotations), reach out to the design team directly.</em>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST TAB -->
+<div class="tab-panel" id="tab-checklist">
+  <div class="container main-content" style="padding-top:24px">
+    <div class="summary-row" id="summary"></div>
+    <div id="ws-container"></div>
+
+    <div class="footer">
+      Each phase maps to a row group in your Airtable Gantt. <span title="Sister team alignment checkpoint">CP</span> = sister team alignment checkpoint.<br>
+      Progress is saved automatically in your browser.
+      <br><button class="reset-btn" onclick="resetAll()">Reset all checkboxes</button>
+    </div>
+  </div>
+</div>
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+
+const WS = [
+  {
+    id:'branded-search', label:'Branded Search Board',
+    bw:'Rajat\'s Team', color:'#0f62fe', soft:'#edf5ff', mid:'#a6c8ff', icon:'&#9906;',
+    type:'std',
+    phases:[
+      { name:'Phase 1 / Discovery & Requirements', tasks:[
+        'Align with Rajat\'s team on branded search board scope',
+        'Identify key user flows and personas',
+        'Review existing branded search patterns and constraints',
+        'Document requirements and success metrics'
+      ]},
+      { name:'Phase 2 / Design Exploration', tasks:[
+        'Create low-fi wireframes for branded search layout',
+        'Explore branded content integration patterns',
+        'Run internal design review session',
+        'Collect feedback and refine direction'
+      ]},
+      { name:'Phase 3 / Design Iterations & Review', tasks:[
+        'Build mid-fi designs based on feedback',
+        'Review with Rajat\'s team and stakeholders',
+        'Incorporate feedback and finalize design direction',
+        'Engineering feasibility check'
+      ]},
+      { name:'Phase 4 / Spec & Handoff', tasks:[
+        'Spec final designs with annotations',
+        'Document interactions, states, and edge cases',
+        'Prepare handoff assets',
+        'Handoff to engineering'
+      ]}
+    ]
+  },
+
+  {
+    id:'multi-boards', label:'Multiple Boards',
+    bw:'Greg\'s Team', color:'#8a3ffc', soft:'#f6f2ff', mid:'#d4bbff', icon:'&#9783;',
+    type:'std',
+    phases:[
+      { name:'Phase 1 / Discovery & Requirements', tasks:[
+        'Align with Greg\'s team on multi-board scope and variants',
+        'Identify shared patterns across board types',
+        'Document requirements for each board variant',
+        'Define design system implications'
+      ]},
+      { name:'Phase 2 / Design Exploration', tasks:[
+        'Create low-fi wireframes for board variants',
+        'Explore shared component patterns',
+        'Run internal design review session',
+        'Collect feedback and refine direction'
+      ]},
+      { name:'Phase 3 / Design Iterations & Review', tasks:[
+        'Build mid-fi designs for each board variant',
+        'Review with Greg\'s team and stakeholders',
+        'Incorporate feedback and finalize design direction',
+        'Engineering feasibility check'
+      ]},
+      { name:'Phase 4 / Spec & Handoff', tasks:[
+        'Spec final designs with annotations',
+        'Document interactions, states, and edge cases',
+        'Prepare handoff assets',
+        'Handoff to engineering'
+      ]}
+    ]
+  },
+
+  {
+    id:'viz', label:'Data Visualization Patterns & Guidelines',
+    bw:'40% BW', color:'#198038', soft:'#defbe6', mid:'#6fdc8c', icon:'&#9672;',
+    type:'milestones',
+    note:'Run in parallel with V3 Boards during waiting periods. Phase A foundation work (M1-M4) must be substantially complete before per-chart specs in Phase B begin.',
+    phases:[
+      {
+        name:'Phase A / Foundation — Tokens, Rules & Decisions', sched:'Wk 1-7',
+        milestones:[
+          { id:'M1', label:'Chart Type Inventory & Selection Framework', weeks:'Wk 1-2', dur:'1.5 wks', cp:true, cpNote:'Sister team: walk through inventory, selection tree, and anti-patterns',
+            tasks:[
+              'Confirm all 12 chart types in scope: line, bar, horizontal bar, vertical bar, grouped bars, vertical grouped bars, map, heat map in table, KPI tiles, tables, waterfall, sankey',
+              'Decide which net-new chart types to add in V3 (candidates: stacked bar, area, donut, combo chart, funnel, sparklines, scatter plot)',
+              'Document chart types explicitly out of scope for V3 and why',
+              'Map each chart type to its data relationship intent: comparison, trend over time, part-to-whole, distribution, correlation, flow/process, geospatial, single value',
+              "Write 'when to use' guidance per chart type (2-3 sentences)",
+              "Write 'when NOT to use' guidance per chart type",
+              'Define fallback rules — e.g. line chart with 7+ series -> filter or degrade to table',
+              'List explicitly forbidden uses per chart type (anti-patterns)',
+              "Create a one-page 'chart picker' reference card for designers and stakeholders"
+            ]
+          },
+          { id:'M2', label:'Data Color System', weeks:'Wk 2-4', dur:'2 wks', cp:true, cpNote:'Sister team: color decisions affect shared components — aim for sign-off in one session',
+            tasks:[
+              'Define categorical palette — up to 8 distinct, accessible, brand-harmonious colors for comparing categories',
+              'Define sequential palette — single-hue ramp (light to dark) for single-metric intensity e.g. heat maps',
+              'Define diverging palette — two-hue ramp for positive/negative or above/below target scenarios',
+              'Define semantic colors — green (good), red (bad), amber (warning), grey (neutral/inactive)',
+              'Verify all palette colors pass WCAG 2.1 AA contrast on white and dark backgrounds',
+              'Create color-blind safe alternatives for each palette (test with a simulator — ~8% of users)',
+              'Define pattern/texture fills as a redundancy layer alongside color where needed',
+              'Define dark-mode counterparts for each color sub-system',
+              'Document contrast ratio rules for text/labels placed on colored fills (when does label flip dark/light?)',
+              'Name all data colors as design tokens with separate namespace from brand tokens (e.g. data-color-categorical-1)',
+              'Confirm token handoff format with engineering (Figma Tokens, CSS variables, etc.)'
+            ]
+          },
+          { id:'M3', label:'Typography, Labeling & Number Formatting', weeks:'Wk 4-6', dur:'1.5 wks', cp:false,
+            tasks:[
+              'Define font size, weight, and color for: chart title, subtitle, axis labels (x and y), data labels, legend labels, tooltip text, annotation text, footnote/source',
+              'Document minimum readable font size at each responsive breakpoint',
+              'Define truncation rules for long category names on axes (max chars, tooltip-on-hover to reveal full label)',
+              'Define when data labels appear inline on chart elements vs. tooltip-only vs. never',
+              'Define label placement rules per chart type (above bar, inside bar, end of line, center of segment)',
+              'Define threshold rule: if an element is too small (<20px), label moves outside',
+              'Define contrast rule: at what fill darkness does an inside label flip dark/light?',
+              'Define number shorthand thresholds: 1,200 -> 1.2K; 1,200,000 -> 1.2M',
+              'Define decimal places per metric type: integers, percentages, currency, ratios',
+              'Define currency symbol placement and format',
+              'Define percentage formatting (12% vs. 12.0% vs. 12.34%)',
+              'Define delta/change formatting (absolute vs. %, +/- prefix, when to show both)',
+              'Define display format per time grain: hour, day, week, month, quarter, year',
+              'Define axis label density rules per time grain and chart width',
+              "Define comparison period label format ('vs. prior period', 'YoY', 'MoM')",
+              'Define legend placement options per chart type (right, bottom, top, inline)',
+              'Define max legend items before truncation/collapse and legend interaction (click to hide/show series)'
+            ]
+          },
+          { id:'M4', label:'Axes, Grid & Layout Rules', weeks:'Wk 6-7', dur:'1.5 wks', cp:true, cpNote:'Sister team: Phase A ratification — full foundation package for sign-off',
+            tasks:[
+              'Document Y-axis baseline policy: bar charts always start at zero; define when line charts may truncate',
+              'Define visual treatment when Y-axis is truncated (broken axis indicator?)',
+              'Define dual Y-axis policy: when allowed, how the two axes are visually differentiated',
+              'Define major vs. minor gridline stroke weight and opacity',
+              'Define gridline color token and rule that gridlines always sit behind chart elements',
+              'Define which chart types use horizontal-only / vertical-only / both / no gridlines',
+              'Define tick mark style (inward, outward, crossing, or none) and density guidance',
+              'Define inner padding (space between chart edge and first/last data point or bar)',
+              'Define outer margin (space between chart canvas and container edge) per chart type',
+              'Define three responsive breakpoints for all charts: full-width, medium (panel/sidebar), compact/mobile',
+              'Document what changes at each breakpoint: label rotation, legend repositioning, data label visibility',
+              'Define minimum viable width per chart type below which it degrades to a list or summary',
+              'Define when log scale is permitted and how to signal it to the reader visually'
+            ]
+          }
+        ]
+      },
+      {
+        name:'Phase B / Per-Chart Anatomy & Behavior Specs', sched:'Wk 8-18',
+        milestones:[
+          { id:'M5', label:'Line Graph Spec', weeks:'Wk 8-9', dur:'2 wks', cp:false,
+            tasks:[
+              'Define stroke weights: default (2px), secondary series (1.5px), reference/target line (1px dashed)',
+              'Lock line style encoding: solid = actual data, dashed = forecast/estimate, dotted = target',
+              'Decide and lock curve style: linear vs. monotone — document that cardinal/spline is forbidden (implies values that do not exist)',
+              'Define node/dot markers: always visible vs. on-hover only vs. never',
+              'Define max recommended series (hard cap: 5-6 lines)',
+              'Design the fallback pattern for 7+ series: collapse to "top N + other", add series filter, or degrade to table',
+              'Document color assignment order from categorical palette (from M2)',
+              'Define when a line chart gets an area fill and area fill opacity rules',
+              'Document stacked area vs. overlapping area rules and when each is appropriate',
+              'Define null/gap handling policy: break the line / connect with dashed segment / interpolate — pick and document the default',
+              'Define horizontal reference lines (targets/benchmarks): style, label placement, interaction',
+              'Define vertical reference lines (events): style, label placement, interaction',
+              'Define max annotation count before the chart becomes unreadable',
+              'Spec all states: default, hover, selected series, null/gap, empty, loading, error',
+              'Spec responsive frames at all three breakpoints'
+            ]
+          },
+          { id:'M6', label:'Bar Family — Bar, Horizontal Bar, Grouped Bars, Waterfall', weeks:'Wk 10-12', dur:'3 wks', cp:true, cpNote:'Sister team: present M5 + M6 together — line graph and full bar family',
+            tasks:[
+              'Lock min bar width (8px) and max bar width (48-64px)',
+              'Define spacing ratio: gap between bars ~30-50% of bar width — convert to fixed pixel values',
+              'Decide corner radius (0px vs. 2px rounded top only) and lock it',
+              'Define negative value treatment: color encoding, baseline shift, label placement',
+              'Define default sort order and whether users can change it',
+              'Define vertical bar value label placement and threshold (if bar < 20px high, label moves outside)',
+              'Define orientation trigger: when does vertical bar -> horizontal bar (by category count or label length)?',
+              'Define long-list behavior for vertical bar at 20+ categories (pagination, scroll, or "show top N")',
+              'Define horizontal bar: category label column max chars, truncation, fixed vs. dynamic column width',
+              'Define horizontal bar: show or suppress X-axis gridlines',
+              'Define horizontal bar height min (24px) and max (48px) and row spacing',
+              'Define grouped bar three-distance spacing: (A) bar width within group, (B) intra-group gap, (C) inter-group gap — inter-group = 2-3x intra-group',
+              'Specify all three grouped bar spacing values in pixels or proportions',
+              'Define max bars per group (hard cap: 4) and design the fallback pattern for 5+ series',
+              'Lock color assignment: colors map to series not groups — define and freeze the sequence',
+              'Decide if stacked / 100% stacked bar is in scope; if yes, spec label and tooltip behavior for stacked segments',
+              'Define waterfall three bar types: starting value, positive increment, negative decrement, total — distinct color treatment for each',
+              'Spec waterfall connector lines (bridges between bars): stroke weight, color, dashed vs. solid',
+              'Connect waterfall color encoding to semantic color system from M2 (green/red/neutral)',
+              'Define waterfall value labels (always shown) — placement for positive and negative bars',
+              'Define waterfall subtotal bars: visual treatment to distinguish from final totals',
+              'Document waterfall hard rule: Y-axis must include zero',
+              'Spec all states for each bar variant: default, hover, negative values, empty, loading, error',
+              'Spec responsive frames at all three breakpoints for each variant'
+            ]
+          },
+          { id:'M7', label:'Relational & Spatial — Map, Heat Map, Sankey', weeks:'Wk 13-15', dur:'3 wks', cp:true, cpNote:'Sister team: highest complexity milestone — maps, heatmaps, and sankey specs',
+            tasks:[
+              'Decide map types in scope: choropleth (region fills) / point-bubble / flow map — document the decision',
+              'Decide and document map projection (Mercator and its trade-offs vs. alternatives)',
+              'Define choropleth color scale: number of steps, palette choice (sequential or diverging), midpoint anchor, null/no-data region treatment',
+              'Define zoom behavior: default zoom level, min/max zoom, zoom controls (scroll, pinch, buttons)',
+              'Define map tooltip: what data appears and in what format',
+              'Define boundary rendering: border stroke weight, color, visibility at different zoom levels',
+              'Define map legend: continuous gradient vs. stepped buckets, placement on map canvas',
+              'Define map responsive minimum width below which it degrades to a ranked list or summary table',
+              'Define heat map cell color scale: steps, ramp, midpoint anchor (dataset median / zero / user-defined target)',
+              'Define heat map cell minimum dimensions for readability at high column/row counts',
+              'Define heat map text in cell: always show value / hover only / never — and contrast threshold',
+              'Define null cell visual treatment: missing data vs. zero vs. not-applicable — three distinct treatments',
+              'Define heat map total row/column style differentiation from data cells',
+              'Define heat map sorting interaction and visual indicator for active sort',
+              'Define sankey node rules: width (fixed or proportional?), height (proportional to value), min height for tiny flows, vertical padding between nodes',
+              'Lock sankey node color assignment rule (source category / user-assigned / sequential — pick one)',
+              'Define sankey link opacity (20-40% standard), color (inherit source node), curve style (cubic Bezier)',
+              'Define sankey label placement: left of first column, right of last column, inside node if wide enough',
+              'Decide if bidirectional flows are in scope',
+              'Define sankey complexity cap: max 6-8 nodes per column, max 4-5 columns — design fallback for data that exceeds this',
+              'Define sankey hover behavior: highlight connected flow path, dim others to ~30-40% opacity',
+              'Define sankey click behavior (isolate path, drill in, or none)',
+              'Spec all states for each chart type: default, hover, selected, null/empty, loading, error',
+              'Spec responsive frames at all three breakpoints'
+            ]
+          },
+          { id:'M8', label:'Summary Components — KPI Tiles & Tables', weeks:'Wk 16-18', dur:'2.5 wks', cp:true, cpNote:'Sister team: Phase B wrap — KPI tiles and tables, heavily shared between teams',
+            tasks:[
+              'Define KPI tile four-layer information hierarchy: (1) primary metric, (2) delta/change indicator, (3) comparison period label, (4) sparkline or trend',
+              'Define what gets cut first when space is tight (sparkline drops first, then comparison period label)',
+              'Define max information density per tile size',
+              'Define KPI grid layout: tiles per row at each responsive breakpoint (full, medium, compact)',
+              'Define delta encoding: direction of "good" must be configurable per metric (cost: up=bad; revenue: up=good)',
+              'Ensure BOTH color AND icon encode delta direction — never color alone',
+              'Connect KPI semantic state to color system from M2',
+              'Define visual treatment for neutral / no-change state',
+              'Apply M3 number formatting rules to KPI primary values',
+              'Define KPI min and max tile width',
+              'Define KPI reflow behavior at narrow widths: what wraps, what truncates, what hides',
+              'Spec KPI loading skeleton (priority — this is the first thing users see)',
+              'Spec all KPI states: loading, error, null/no-data, positive / negative / neutral semantic state',
+              'Define table column type alignment and format rules: text (left), numbers (right, fixed decimals), percentages, currency, dates, status badges, sparklines, action buttons',
+              'Define column widths: min/max per type, fixed vs. flexible',
+              'Define behavior for too many columns: horizontal scroll / column hiding / priority ordering',
+              'Define row density options: compact (32px), default (40px), comfortable (48px) — which are user-exposed vs. designer-only?',
+              'Define frozen columns and sticky headers: when required',
+              'Define sorting: single vs. multi-column, visual indicator for active sort column and direction',
+              'Define row selection: single / multi / none — visual treatment and which actions appear on selection',
+              'Define pagination vs. virtual scroll threshold (at what row count does pagination kick in?)',
+              'Define in-cell visualization rules (when can a cell contain a sparkline, mini bar, or color fill?)',
+              'Spec table loading state: column skeleton loaders',
+              'Spec all table states: loading, empty, error, filtered-to-zero (data exists but filter returns nothing)'
+            ]
+          }
+        ]
+      },
+      {
+        name:'Phase C / Expansion, Context & Governance', sched:'Wk 19-22',
+        milestones:[
+          { id:'M9', label:'Interaction & Behavior Standards', weeks:'Wk 19-20', dur:'2 wks', cp:false,
+            tasks:[
+              'Define tooltip trigger standard: hover element / hover canvas / click — and any chart-type exceptions',
+              'Define tooltip content hierarchy: metric name, value, formatted date/period, delta (if applicable)',
+              'Apply M3 number and date formatting inside tooltips consistently',
+              'Define max tooltip content for multi-series at a shared x-position',
+              'Define tooltip position behavior: follows cursor vs. anchored to element, edge-clipping avoidance',
+              'Design the tooltip component: border, shadow, padding, typography — add to component library',
+              'Define hover treatment per chart type: bar highlight, line series highlight, node/region highlight',
+              'Define dim-others behavior on hover: opacity value for dimmed elements (typically 30-40%)',
+              'Define hover cursor type per chart type (pointer / crosshair / default)',
+              'Define single-select state: click keeps element highlighted — visual treatment',
+              'Define multi-select: Cmd/Ctrl+click or drag-to-select — is it supported?',
+              'Define deselect behavior: click empty space to deselect',
+              'Make product decision: does clicking a chart element filter other charts on the same dashboard?',
+              'If cross-chart filtering: define filtered-in vs. filtered-out visual treatment across linked charts',
+              'Define dashboard filtered-state indicator (persistent badge + reset button)',
+              'Define which chart types support click-to-drill',
+              'Define drill-down navigation pattern: in-place update / new page / modal / slide-out',
+              'Define breadcrumb/back navigation for drill-down flows',
+              'Decide if zoom/pan is supported on line charts; if yes, define scroll-to-zoom or drag-to-zoom',
+              'Define reset zoom behavior'
+            ]
+          },
+          { id:'M10', label:'Data States & Responsive Fallbacks', weeks:'Wk 20-21', dur:'1.5 wks', cp:false,
+            tasks:[
+              'Design loading skeleton for each of the 12 chart types (skeleton shape should approximate the real chart structure)',
+              'Define skeleton animation: shimmer vs. pulse vs. static',
+              'Define loading duration threshold: after N seconds show a "taking longer than expected" message',
+              'Design empty state (no data returned) for each chart type with an appropriate contextual message',
+              "Make empty state message contextual where possible (e.g. 'No data for the selected period')",
+              'Define whether an action is offered on empty state (e.g. "Adjust filters" button)',
+              'Distinguish zero-value state (data exists, value is 0) from empty state — design both separately',
+              'Define how near-zero values render per chart type (e.g. bar with near-zero height needs a minimum visible treatment)',
+              'Design error state (failed to load data) for each chart type with message and retry behavior',
+              'Design filtered-to-nothing state (data exists but filter combination returns zero results) — distinct from empty',
+              'Define minimum viable width for each of the 12 chart types',
+              'For Sankey, complex maps, and large grouped bars: design a degraded mobile state (ranked list or summary table)',
+              'Document all responsive fallback decisions back in the chart selection framework from M1'
+            ]
+          },
+          { id:'M11', label:'Documentation, Anti-Patterns & Governance', weeks:'Wk 21-22', dur:'1.5 wks', cp:true, cpNote:'Sister team: full system launch — documentation walkthrough and governance handoff',
+            tasks:[
+              'Create master reference page (Figma or Notion) linking all specs from M1-M10',
+              "Write one-page 'quick start' guide for designers onboarding to the data viz system",
+              "Finalize and publish the 'chart picker' reference card from M1",
+              'Compile all anti-patterns from M1-M10 into a single Do / Don\'t reference section with annotated examples',
+              'Anti-patterns must cover at minimum: baseline manipulation, overloaded series, dual-Y misuse, color misuse, label overload, forbidden chart type uses',
+              'Run WCAG 2.1 AA accessibility audit across all finalized chart specs',
+              'Verify color contrast for all text roles (axis labels, data labels, tooltip text)',
+              'Verify color-blind safe alternatives are in place for all palettes',
+              'Document keyboard navigation standards for interactive charts',
+              'Document ARIA label standards per chart type for engineering handoff',
+              'Define the process for requesting a new chart type to be added to the system',
+              'Define approval criteria for new chart types (design lead, product, and engineering sign-off)',
+              'Define the exception process: when can a chart be used outside documented rules?',
+              'Define review cadence for the data viz system and assign a named ongoing owner',
+              'Confirm token handoff format (Figma Tokens, Style Dictionary, or CSS variables)',
+              'Create an implementation checklist for engineers building a new chart type from the system',
+              'Prepare stakeholder summary covering: chart inventory, color system, and key policy decisions'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  {
+    id:'connect', label:'Connect Team Collaboration',
+    bw:'10% BW', color:'#8a3ffc', soft:'#f6f2ff', mid:'#d4bbff', icon:'&#10064;',
+    type:'std',
+    phases:[
+      { name:'Ongoing Collaboration — Throughout V3', tasks:[
+        'Establish regular sync cadence with Connect Team',
+        'Share V3 design progress and patterns work for input',
+        'Align on shared components and design language',
+        'Co-review visualization standards and documentation',
+        'Final alignment session before documentation publish'
+      ]}
+    ]
+  },
+
+  {
+    id:'v2', label:'V2 Boards — Design Support',
+    bw:'Ongoing', color:'#b28600', soft:'#fcf4d6', mid:'#f1c21b', icon:'&#9899;',
+    type:'std',
+    phases:[
+      { name:'Ongoing Design Support — Throughout V3', tasks:[
+        'Triage incoming V2 design support requests',
+        'Address design issues and inconsistencies as they arise',
+        'Maintain design continuity between V2 and V3',
+        'Document known V2 issues to inform V3 decisions'
+      ]}
+    ]
+  }
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+
+const KEY = 'q3_checklist_v2';
+let S = load();
+
+function load() {
+  try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : {}; }
+  catch { return {}; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+// S.ck = checked tasks, S.ws = ws expanded, S.ph = phase expanded, S.ms = milestone expanded
+// S.cm = comments, S.et = edited text, S.dt = deleted tasks, S.ord = custom order, S.tl = timelines
+let isDragging = false;
+let editingPhaseKey = null;
+function gck(k) { return !!(S.ck || {})[k]; }
+function sck(k) {
+  if (isDragging) return; // Prevent checkbox toggle during drag
+  S.ck = S.ck||{}; S.ck[k] = !S.ck[k]; save(); render();
+}
+function gwsX(id) { return (S.ws||{})[id] !== false; }
+function swsX(id) { S.ws = S.ws||{}; S.ws[id] = !gwsX(id); save(); render(); }
+function gphX(k) { return (S.ph||{})[k] !== false; }
+function sphX(k) { S.ph = S.ph||{}; S.ph[k] = !gphX(k); save(); render(); }
+function gmsX(k) { return (S.ms||{})[k] !== false; }
+function smsX(k) { S.ms = S.ms||{}; S.ms[k] = !gmsX(k); save(); render(); }
+function gcm(k) { return (S.cm || {})[k] || []; }
+function scm(k, comments) { S.cm = S.cm||{}; S.cm[k] = comments; save(); }
+function get(k) { return (S.et || {})[k]; }
+function set(k, text) { S.et = S.et||{}; S.et[k] = text; save(); }
+function gdt(k) { return !!(S.dt || {})[k]; }
+function sdt(k, deleted) { S.dt = S.dt||{}; S.dt[k] = deleted; save(); }
+function gord(k) { return (S.ord || {})[k]; }
+function sord(k, order) { S.ord = S.ord||{}; S.ord[k] = order; save(); }
+function gtl(k) { return (S.tl || {})[k]; }
+function stl(k, timeline) { S.tl = S.tl||{}; S.tl[k] = timeline; save(); }
+
+// ── KEYS ─────────────────────────────────────────────────────────────────────
+
+function tk(wsId, pi, mId, ti) {
+  return mId ? `${wsId}|p${pi}|${mId}|t${ti}` : `${wsId}|p${pi}|t${ti}`;
+}
+
+function wsKeys(ws) {
+  const keys = [];
+  ws.phases.forEach((ph, pi) => {
+    if (ws.type === 'milestones') ph.milestones.forEach(m => m.tasks.forEach((_,ti) => keys.push(tk(ws.id,pi,m.id,ti))));
+    else ph.tasks.forEach((_,ti) => keys.push(tk(ws.id,pi,null,ti)));
+  });
+  return keys.filter(k => !gdt(k));
+}
+
+function phKeys(ws, pi) {
+  const ph = ws.phases[pi];
+  if (ws.type === 'milestones') {
+    return ph.milestones.flatMap(m => m.tasks.map((_,ti) => tk(ws.id,pi,m.id,ti))).filter(k => !gdt(k));
+  }
+  return ph.tasks.map((_,ti) => tk(ws.id,pi,null,ti)).filter(k => !gdt(k));
+}
+
+function msKeys(ws, pi, m) {
+  return m.tasks.map((_,ti) => tk(ws.id,pi,m.id,ti)).filter(k => !gdt(k));
+}
+
+function doneOf(keys) { return keys.filter(k => gck(k) && !gdt(k)).length; }
+
+function sortKeysByOrder(keys, groupKey) {
+  return keys.sort((a, b) => {
+    const orderA = gord(a) ?? 999999;
+    const orderB = gord(b) ?? 999999;
+    if (orderA !== orderB) return orderA - orderB;
+    return a.localeCompare(b);
+  });
+}
+
+// ── HTML HELPERS ─────────────────────────────────────────────────────────────
+
+function checkIcon() {
+  return `<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
+}
+
+function esc(s) { return s.replace(/'/g, "\\'").replace(/\\/g, '\\\\'); }
+
+function taskRow(key, text, color, context) {
+  if (gdt(key)) return ''; // Skip deleted tasks
+
+  const done = gck(key);
+  const comments = gcm(key);
+  const hasComments = comments.length > 0;
+  const displayText = get(key) || text;
+
+  const commentBtn = `<div class="task-actions">
+    <div class="comment-btn${hasComments?' has-comment':''}" onclick="event.stopPropagation(); openTaskModal('${esc(key)}', '${esc(displayText)}', ${JSON.stringify(context).replace(/"/g, '&quot;')})">
+      &#128172;${hasComments?`<span class="comment-count">${comments.length}</span>`:''}
+    </div>
+  </div>`;
+
+  return `<div
+    class="task-row${done?' done':''}"
+    style="--wc:${color}"
+    onclick="if(!isDragging) sck('${esc(key)}')"
+    draggable="true"
+    data-task-key="${esc(key)}"
+    data-group-key="${context ? esc(context.groupKey) : ''}"
+    ondragstart="handleDragStart(event)"
+    ondragend="handleDragEnd(event)"
+    ondragover="handleDragOver(event)"
+    ondragleave="handleDragLeave(event)"
+    ondrop="handleDrop(event)"
+  >
+    <div class="drag-handle" onclick="event.stopPropagation()">&#8942;&#8942;</div>
+    <div class="chk${done?' on':''}" onclick="event.stopPropagation(); sck('${esc(key)}')">${done?checkIcon():''}</div>
+    <span class="task-label">${displayText}</span>
+    ${commentBtn}
+  </div>`;
+}
+
+function milestoneHTML(ws, pi, m) {
+  const mk = `${ws.id}|p${pi}|${m.id}`;
+  const open = gmsX(mk);
+  const keys = sortKeysByOrder(msKeys(ws, pi, m), mk);
+  const done = doneOf(keys), tot = keys.length;
+  const cp = m.cp ? `<span class="m-tag cp" title="${m.cpNote||''}">CP Checkpoint</span>` : '';
+
+  const tasks = open ? keys.map(k => {
+    const parts = k.split('|');
+    const ti = parseInt(parts[3].substring(1));
+    const context = { ws: ws.id, pi, mId: m.id, ti, keys, groupKey: mk };
+    return taskRow(k, m.tasks[ti], ws.color, context);
+  }).join('') : '';
+
+  return `<div class="milestone-block">
+    <div class="milestone-header" onclick="smsX('${esc(mk)}')">
+      <span class="m-badge" style="background:${ws.color}">${m.id}</span>
+      <span class="m-title">${m.label}</span>
+      <div class="m-tags">
+        <span class="m-tag">${m.weeks}</span>
+        <span class="m-tag">${done}/${tot}</span>
+        ${cp}
+      </div>
+      <span class="m-chev${open?' open':''}">&#9662;</span>
+    </div>
+    ${open?`<div class="milestone-tasks">${tasks}</div>`:''}
+  </div>`;
+}
+
+function phaseHTML(ws, pi) {
+  const ph = ws.phases[pi];
+  const pk = `${ws.id}|p${pi}`;
+  const open = gphX(pk);
+  const keys = phKeys(ws, pi);
+  const done = doneOf(keys), tot = keys.length;
+
+  // Get timeline (custom or default)
+  const timeline = gtl(pk);
+  const isEditing = editingPhaseKey === pk;
+
+  let displaySched;
+  let scheduleDisplay;
+
+  if (timeline) {
+    // Has timeline - show with edit icon
+    displaySched = `${formatDateForDisplay(timeline.start)} &rarr; ${formatDateForDisplay(timeline.end)}`;
+    scheduleDisplay = `<span class="phase-schedule${isEditing?' editing':''}">
+      <span>${displaySched}</span>
+      <span class="phase-schedule-edit-icon" onclick="event.stopPropagation(); startEditTimeline('${esc(pk)}', '${esc(timeline.start)}', '${esc(timeline.end)}')">&#9998;</span>
+    </span>`;
+  } else {
+    // No timeline - show "Add timeline" button
+    displaySched = ph.sched || 'Add timeline';
+    scheduleDisplay = `<span
+      class="phase-schedule clickable${isEditing?' editing':''}"
+      onclick="event.stopPropagation(); startEditTimeline('${esc(pk)}', null, null)"
+    >${displaySched}</span>`;
+  }
+
+  const startInputVal = timeline ? formatDateForInput(timeline.start) : '';
+  const endInputVal = timeline ? formatDateForInput(timeline.end) : '';
+
+  const scheduleEdit = `<div class="phase-timeline-edit${isEditing?' active':''}" style="flex-direction:column; gap:6px;">
+    <div style="display:flex; gap:4px; align-items:center;">
+      <input
+        type="date"
+        id="tl-start-${esc(pk)}"
+        class="phase-timeline-input"
+        value="${startInputVal}"
+        onclick="event.stopPropagation()"
+        onchange="updateDayDisplay('${esc(pk)}')"
+        onkeydown="if(event.key==='Enter') saveTimeline('${esc(pk)}'); if(event.key==='Escape') cancelTimeline();"
+      />
+      <span style="color:var(--cds-text-helper)">&rarr;</span>
+      <input
+        type="date"
+        id="tl-end-${esc(pk)}"
+        class="phase-timeline-input"
+        value="${endInputVal}"
+        onclick="event.stopPropagation()"
+        onchange="updateDayDisplay('${esc(pk)}')"
+        onkeydown="if(event.key==='Enter') saveTimeline('${esc(pk)}'); if(event.key==='Escape') cancelTimeline();"
+      />
+      <button class="phase-timeline-btn save" onclick="event.stopPropagation(); saveTimeline('${esc(pk)}')">&#10003;</button>
+      <button class="phase-timeline-btn cancel" onclick="event.stopPropagation(); cancelTimeline()">&#10005;</button>
+    </div>
+    <div id="tl-day-${esc(pk)}" class="timeline-day-display"></div>
+  </div>`;
+
+  let body = '';
+  if (open) {
+    if (ws.type === 'milestones') {
+      body = ph.milestones.map(m => milestoneHTML(ws, pi, m)).join('');
+    } else {
+      const sortedKeys = sortKeysByOrder(keys, pk);
+      body = sortedKeys.map(k => {
+        const parts = k.split('|');
+        const ti = parseInt(parts[2].substring(1));
+        const context = { ws: ws.id, pi, mId: null, ti, keys: sortedKeys, groupKey: pk };
+        return taskRow(k, ph.tasks[ti], ws.color, context);
+      }).join('');
+    }
+  }
+
+  return `<div class="phase-block">
+    <div class="phase-header${isEditing?' editing':''}" onclick="${isEditing ? '' : `sphX('${esc(pk)}')`}">
+      <span class="phase-name" style="color:${ws.color}">${ph.name}</span>
+      ${scheduleDisplay}
+      ${scheduleEdit}
+      <span class="phase-count">${done}/${tot}</span>
+      <span class="phase-chev${open?' open':''}">&#9662;</span>
+    </div>
+    ${open?`<div class="phase-tasks">${body}</div>`:''}
+  </div>`;
+}
+
+function wsHTML(ws) {
+  const open = gwsX(ws.id);
+  const keys = wsKeys(ws);
+  const done = doneOf(keys), tot = keys.length;
+  const pct = tot ? Math.round(done/tot*100) : 0;
+
+  const note = ws.note ? `<div class="ws-note" style="background:${ws.soft};border:1px solid ${ws.mid}">${ws.note}</div>` : '';
+  const phases = open ? ws.phases.map((_,pi) => phaseHTML(ws, pi)).join('') : '';
+  const body = open ? `<div class="ws-body">${note}${phases}</div>` : '';
+
+  return `<div class="workstream" id="ws_${ws.id}" style="--ws-accent:${ws.color}">
+    <div class="ws-header" style="background:${ws.soft}" onclick="swsX('${ws.id}')">
+      <div class="ws-header-left">
+        <div class="ws-icon" style="background:${ws.mid};color:${ws.color}">${ws.icon}</div>
+        <div>
+          <div class="ws-title">${ws.label}</div>
+          <div class="ws-meta">
+            <span class="ws-bw" style="background:${ws.mid};color:${ws.color}">${ws.bw}</span>
+            <span class="ws-prog-text">${done} / ${tot} tasks</span>
+          </div>
+        </div>
+      </div>
+      <div class="ws-right">
+        <div class="ws-mini-bar"><div class="ws-mini-fill" style="width:${pct}%;background:${ws.color}"></div></div>
+        <div class="ws-chevron${open?' open':''}"style="color:${ws.color}">&#9662;</div>
+      </div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+// ── RENDER ───────────────────────────────────────────────────────────────────
+
+function render() {
+  document.getElementById('ws-container').innerHTML = WS.map(wsHTML).join('');
+
+  // Summary pills
+  document.getElementById('summary').innerHTML = WS.map(ws => {
+    const keys = wsKeys(ws); const done = doneOf(keys);
+    return `<div class="summary-pill" style="--pill-color:${ws.color}" onclick="scrollToEl('ws_${ws.id}')">
+      <div class="pill-dot" style="background:${ws.color}"></div>
+      <span>${ws.label.split('—')[0].trim()}</span>
+      <span class="pill-count" style="color:${ws.color}">${done}/${keys.length}</span>
+    </div>`;
+  }).join('');
+
+  // Global progress
+  const allKeys = WS.flatMap(ws => wsKeys(ws));
+  const tot = allKeys.length, done = doneOf(allKeys);
+  const pct = tot ? Math.round(done/tot*100) : 0;
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('plabel').textContent = `${done} of ${tot} tasks complete`;
+  document.getElementById('ppct').textContent = pct + '%';
+}
+
+window.sck = sck;
+window.swsX = swsX;
+window.sphX = sphX;
+window.smsX = smsX;
+window.scrollToEl = function(id) { const el = document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+window.resetAll = function() {
+  if(!confirm('Reset all checkboxes? This cannot be undone.')) return;
+  S.ck = {}; save(); render();
+};
+
+// ── DRAG AND DROP SYSTEM ─────────────────────────────────────────────────────
+
+let draggedElement = null;
+let draggedKey = null;
+let draggedGroupKey = null;
+
+window.handleDragStart = function(e) {
+  isDragging = true;
+  draggedElement = e.currentTarget;
+  draggedKey = e.currentTarget.getAttribute('data-task-key');
+  draggedGroupKey = e.currentTarget.getAttribute('data-group-key');
+
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/html', e.currentTarget.innerHTML);
+
+  // Prevent the click event from firing
+  e.stopPropagation();
+};
+
+window.handleDragEnd = function(e) {
+  e.currentTarget.classList.remove('dragging');
+
+  // Remove all drag-over classes
+  document.querySelectorAll('.task-row').forEach(row => {
+    row.classList.remove('drag-over');
+  });
+
+  // Reset dragging flag after a short delay to prevent accidental checkbox toggle
+  setTimeout(() => { isDragging = false; }, 100);
+};
+
+window.handleDragOver = function(e) {
+  if (e.preventDefault) e.preventDefault();
+
+  const targetElement = e.currentTarget;
+  const targetKey = targetElement.getAttribute('data-task-key');
+  const targetGroupKey = targetElement.getAttribute('data-group-key');
+
+  // Only allow drops within the same group
+  if (draggedGroupKey !== targetGroupKey || draggedKey === targetKey) {
+    e.dataTransfer.dropEffect = 'none';
+    return false;
+  }
+
+  e.dataTransfer.dropEffect = 'move';
+  targetElement.classList.add('drag-over');
+
+  return false;
+};
+
+window.handleDragLeave = function(e) {
+  e.currentTarget.classList.remove('drag-over');
+};
+
+window.handleDrop = function(e) {
+  if (e.stopPropagation) e.stopPropagation();
+  if (e.preventDefault) e.preventDefault();
+
+  const targetElement = e.currentTarget;
+  const targetKey = targetElement.getAttribute('data-task-key');
+  const targetGroupKey = targetElement.getAttribute('data-group-key');
+
+  targetElement.classList.remove('drag-over');
+
+  // Only allow drops within the same group
+  if (draggedGroupKey !== targetGroupKey || draggedKey === targetKey) {
+    return false;
+  }
+
+  // Get all tasks in the group
+  const groupTasks = Array.from(document.querySelectorAll(`[data-group-key="${draggedGroupKey}"]`))
+    .map(el => el.getAttribute('data-task-key'));
+
+  const draggedIdx = groupTasks.indexOf(draggedKey);
+  const targetIdx = groupTasks.indexOf(targetKey);
+
+  if (draggedIdx === -1 || targetIdx === -1) return false;
+
+  // Reorder: remove dragged item and insert at target position
+  groupTasks.splice(draggedIdx, 1);
+  groupTasks.splice(targetIdx, 0, draggedKey);
+
+  // Save new order
+  groupTasks.forEach((key, idx) => {
+    sord(key, idx);
+  });
+
+  render();
+
+  return false;
+};
+
+// ── TIMELINE EDITING SYSTEM ──────────────────────────────────────────────────
+
+window.startEditTimeline = function(phaseKey, startVal, endVal) {
+  editingPhaseKey = phaseKey;
+  render();
+  setTimeout(() => {
+    const startInput = document.getElementById(`tl-start-${phaseKey}`);
+    if (startInput) {
+      startInput.focus();
+      startInput.showPicker && startInput.showPicker();
+    }
+    updateDayDisplay(phaseKey);
+  }, 50);
+};
+
+window.saveTimeline = function(phaseKey) {
+  const startInput = document.getElementById(`tl-start-${phaseKey}`);
+  const endInput = document.getElementById(`tl-end-${phaseKey}`);
+
+  const start = startInput ? startInput.value.trim() : '';
+  const end = endInput ? endInput.value.trim() : '';
+
+  if (start && end) {
+    stl(phaseKey, { start, end });
+  } else if (!start && !end) {
+    // Clear timeline if both are empty
+    stl(phaseKey, null);
+  }
+
+  editingPhaseKey = null;
+  render();
+};
+
+window.cancelTimeline = function() {
+  editingPhaseKey = null;
+  render();
+};
+
+window.updateDayDisplay = function(phaseKey) {
+  const startInput = document.getElementById(`tl-start-${phaseKey}`);
+  const endInput = document.getElementById(`tl-end-${phaseKey}`);
+  const dayDisplay = document.getElementById(`tl-day-${phaseKey}`);
+
+  if (!dayDisplay) return;
+
+  const startDate = startInput && startInput.value ? new Date(startInput.value) : null;
+  const endDate = endInput && endInput.value ? new Date(endInput.value) : null;
+
+  if (startDate && !isNaN(startDate) && endDate && !isNaN(endDate)) {
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    const startDay = dayNames[startDate.getDay()];
+    const endDay = dayNames[endDate.getDay()];
+
+    const startFormatted = `${monthNames[startDate.getMonth()]} ${startDate.getDate()}`;
+    const endFormatted = `${monthNames[endDate.getMonth()]} ${endDate.getDate()}`;
+
+    // Calculate duration in days
+    const diffTime = Math.abs(endDate - startDate);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    dayDisplay.innerHTML = `
+      <div class="timeline-day-item">
+        <span class="timeline-day-label">${startDay.substring(0,3)}</span>
+        <span class="timeline-day-value">${startFormatted}</span>
+      </div>
+      <span style="color:var(--cds-text-helper)">&rarr;</span>
+      <div class="timeline-day-item">
+        <span class="timeline-day-label">${endDay.substring(0,3)}</span>
+        <span class="timeline-day-value">${endFormatted}</span>
+      </div>
+      <div class="timeline-day-item">
+        <span class="timeline-day-label">${diffDays} ${diffDays === 1 ? 'day' : 'days'}</span>
+      </div>
+    `;
+    dayDisplay.style.display = 'flex';
+  } else {
+    dayDisplay.style.display = 'none';
+  }
+};
+
+function formatDateForInput(dateStr) {
+  // If it's already in YYYY-MM-DD format, return it
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+
+  // Try to parse the date
+  const date = new Date(dateStr);
+  if (!isNaN(date)) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  return '';
+}
+
+function formatDateForDisplay(dateStr) {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  if (isNaN(date)) return dateStr;
+
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  return `${monthNames[date.getMonth()]} ${date.getDate()} (${dayNames[date.getDay()]})`;
+}
+
+// ── TASK MANAGEMENT SYSTEM ───────────────────────────────────────────────────
+
+let currentTaskKey = null;
+let currentTaskText = null;
+let currentTaskContext = null;
+let isEditingTask = false;
+
+window.openTaskModal = function(key, taskText, context) {
+  currentTaskKey = key;
+  currentTaskText = taskText;
+  currentTaskContext = context;
+  isEditingTask = false;
+  renderTaskModal();
+};
+
+window.closeTaskModal = function() {
+  const modal = document.getElementById('comment-modal-overlay');
+  if (modal) modal.remove();
+  currentTaskKey = null;
+  currentTaskText = null;
+  currentTaskContext = null;
+  isEditingTask = false;
+};
+
+window.startEditTask = function() {
+  isEditingTask = true;
+  renderTaskModal();
+  setTimeout(() => {
+    const input = document.getElementById('task-edit-input');
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }, 50);
+};
+
+window.saveTaskEdit = function() {
+  const input = document.getElementById('task-edit-input');
+  const newText = input.value.trim();
+  if (!newText || !currentTaskKey) return;
+
+  set(currentTaskKey, newText);
+  currentTaskText = newText;
+  isEditingTask = false;
+  renderTaskModal();
+  render();
+};
+
+window.cancelTaskEdit = function() {
+  isEditingTask = false;
+  renderTaskModal();
+};
+
+window.deleteTask = function() {
+  if (!currentTaskKey) return;
+  if (!confirm('Delete this task? This will also remove all its comments.')) return;
+
+  sdt(currentTaskKey, true);
+  closeTaskModal();
+  render();
+};
+
+window.moveTaskUp = function() {
+  if (!currentTaskKey || !currentTaskContext) return;
+  const { keys } = currentTaskContext;
+  const idx = keys.indexOf(currentTaskKey);
+  if (idx <= 0) return;
+
+  // Swap order values
+  const currentOrder = gord(currentTaskKey) ?? idx;
+  const prevKey = keys[idx - 1];
+  const prevOrder = gord(prevKey) ?? (idx - 1);
+
+  sord(currentTaskKey, prevOrder);
+  sord(prevKey, currentOrder);
+
+  render();
+  renderTaskModal();
+};
+
+window.moveTaskDown = function() {
+  if (!currentTaskKey || !currentTaskContext) return;
+  const { keys } = currentTaskContext;
+  const idx = keys.indexOf(currentTaskKey);
+  if (idx < 0 || idx >= keys.length - 1) return;
+
+  // Swap order values
+  const currentOrder = gord(currentTaskKey) ?? idx;
+  const nextKey = keys[idx + 1];
+  const nextOrder = gord(nextKey) ?? (idx + 1);
+
+  sord(currentTaskKey, nextOrder);
+  sord(nextKey, currentOrder);
+
+  render();
+  renderTaskModal();
+};
+
+window.addComment = function() {
+  const textarea = document.getElementById('comment-textarea');
+  const text = textarea.value.trim();
+  if (!text || !currentTaskKey) return;
+
+  const comments = gcm(currentTaskKey);
+  comments.push({
+    text: text,
+    timestamp: new Date().toISOString()
+  });
+  scm(currentTaskKey, comments);
+
+  textarea.value = '';
+  renderTaskModal();
+  render();
+};
+
+window.deleteComment = function(index) {
+  if (!currentTaskKey) return;
+  if (!confirm('Delete this comment?')) return;
+
+  const comments = gcm(currentTaskKey);
+  comments.splice(index, 1);
+  scm(currentTaskKey, comments);
+
+  renderTaskModal();
+  render();
+};
+
+function formatTimestamp(isoString) {
+  const date = new Date(isoString);
+  const now = new Date();
+  const diff = now - date;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function renderTaskModal() {
+  let existing = document.getElementById('comment-modal-overlay');
+  if (existing) existing.remove();
+
+  const comments = gcm(currentTaskKey);
+  const canMoveUp = currentTaskContext && currentTaskContext.keys.indexOf(currentTaskKey) > 0;
+  const canMoveDown = currentTaskContext && currentTaskContext.keys.indexOf(currentTaskKey) < currentTaskContext.keys.length - 1;
+
+  const taskActions = `
+    <div class="task-actions-row">
+      <button class="task-action-btn edit" onclick="startEditTask()">Edit</button>
+      <button class="task-action-btn delete" onclick="deleteTask()">Delete</button>
+      ${canMoveUp ? '<button class="task-action-btn" onclick="moveTaskUp()">Move Up</button>' : ''}
+      ${canMoveDown ? '<button class="task-action-btn" onclick="moveTaskDown()">Move Down</button>' : ''}
+    </div>
+  `;
+
+  const editActions = `
+    <div class="task-actions-row">
+      <button class="task-action-btn save" onclick="saveTaskEdit()">Save</button>
+      <button class="task-action-btn cancel" onclick="cancelTaskEdit()">Cancel</button>
+    </div>
+  `;
+
+  const commentsList = comments.length > 0
+    ? comments.map((c, i) => `
+      <div class="comment-item">
+        <div class="comment-item-header">
+          <span class="comment-timestamp">${formatTimestamp(c.timestamp)}</span>
+          <button class="comment-delete-btn" onclick="deleteComment(${i})">Delete</button>
+        </div>
+        <div class="comment-text">${c.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+      </div>
+    `).join('')
+    : '<div class="empty-comments">No comments yet. Add one below.</div>';
+
+  const modal = `
+    <div id="comment-modal-overlay" class="comment-modal-overlay" onclick="if(event.target===this) closeTaskModal()">
+      <div class="comment-modal" onclick="event.stopPropagation()">
+        <div class="comment-modal-header">
+          <div class="comment-modal-title">
+            <div class="comment-modal-task${isEditingTask ? ' editing' : ''}">${currentTaskText}</div>
+            <input
+              type="text"
+              id="task-edit-input"
+              class="task-edit-input${isEditingTask ? ' active' : ''}"
+              value="${currentTaskText.replace(/"/g, '&quot;')}"
+              onkeydown="if(event.key==='Enter') saveTaskEdit(); if(event.key==='Escape') cancelTaskEdit();"
+            />
+            ${isEditingTask ? editActions : taskActions}
+          </div>
+          <button class="comment-close-btn" onclick="closeTaskModal()">&#10005;</button>
+        </div>
+        <div class="comment-modal-body">
+          <div class="section-label">Comments (${comments.length})</div>
+          <div class="comment-list">${commentsList}</div>
+        </div>
+        <div class="comment-input-wrap">
+          <textarea
+            id="comment-textarea"
+            class="comment-textarea"
+            placeholder="Add a comment..."
+            onkeydown="if(event.metaKey && event.key==='Enter') addComment()"
+          ></textarea>
+          <div class="comment-actions">
+            <button class="comment-cancel-btn" onclick="closeTaskModal()">Close</button>
+            <button class="comment-submit-btn" onclick="addComment()">Add Comment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.insertAdjacentHTML('beforeend', modal);
+  if (!isEditingTask) {
+    setTimeout(() => {
+      const textarea = document.getElementById('comment-textarea');
+      if (textarea) textarea.focus();
+    }, 100);
+  }
+}
+
+// ── TAB SWITCHING ────────────────────────────────────────────────────────────
+
+let activeTab = 'overview';
+
+window.switchTab = function(tabId) {
+  activeTab = tabId;
+
+  // Update tab buttons
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+  });
+
+  // Update tab panels
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === `tab-${tabId}`);
+  });
+
+  // Re-render checklist when switching to it (ensures fresh state)
+  if (tabId === 'checklist') {
+    render();
+    setTimeout(updateStickyAndStats, 50);
+  }
+
+  // Scroll to top of content
+  window.scroll({ top: 0, behavior: 'smooth' });
+};
+
+// ── STICKY BAR & STATS ────────────────────────────────────────────────────────
+
+function updateStickyAndStats() {
+  const pbar = document.getElementById('pbar');
+  const ppct = document.getElementById('ppct');
+  if (!pbar || !ppct) return;
+
+  const pct = pbar.style.width;
+  const pctNum = parseFloat(pct) || 0;
+  const label = document.getElementById('plabel')?.textContent || '';
+
+  // Update sticky bar
+  const fill = document.getElementById('stickyFill');
+  const stickyPct = document.getElementById('stickyPct');
+  if (fill) fill.style.width = pct;
+  if (stickyPct) stickyPct.textContent = ppct?.textContent || '';
+
+  // Update stats cards
+  const match = label.match(/(\d+) of (\d+)/);
+  if (match) {
+    const done = parseInt(match[1]);
+    const total = parseInt(match[2]);
+    const statTotal = document.getElementById('statTotal');
+    const statDone = document.getElementById('statDone');
+    if (statTotal) statTotal.textContent = total;
+    if (statDone) statDone.textContent = done;
+  }
+}
+
+// Observe progress bar changes to sync sticky bar and stats
+const pbarEl = document.getElementById('pbar');
+if (pbarEl) {
+  new MutationObserver(updateStickyAndStats).observe(pbarEl, { attributes: true, attributeFilter: ['style'] });
+}
+
+// Sticky header on scroll (only on checklist tab)
+const stickyBar = document.getElementById('stickyBar');
+window.addEventListener('scroll', () => {
+  if (!stickyBar) return;
+  if (window.scrollY > 180 && activeTab === 'checklist') {
+    stickyBar.classList.add('visible');
+  } else {
+    stickyBar.classList.remove('visible');
+  }
+}, { passive: true });
+
+render();
+// Sync stats after first render
+setTimeout(updateStickyAndStats, 50);
+</script>
+</body>
+</html>
